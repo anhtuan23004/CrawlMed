@@ -1,0 +1,12 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+*.pyz
+.env
+.omc
+*.log
+test_*.py
+output/*
+web_crawl.md

@@ -1,0 +1,4 @@
+Trích xuất thông tin chi tiết của SẢN PHẨM CHÍNH trên trang web từ nội dung được cung cấp theo đúng cấu trúc schema yêu cầu. 
+Hãy chỉ trích xuất duy nhất 1 sản phẩm chính (bỏ qua các sản phẩm liên quan hay gợi ý).
+Hãy giữ nguyên các đoạn văn bản mô tả chi tiết bằng tiếng Việt cho các trường như thành phần (ingredient), công dụng (usage), cách dùng (dosage), tác dụng phụ (adverse_effects), lưu ý (careful) và bảo quản (preservation).
+Nếu bất kỳ thông tin nào không có sẵn trong nội dung, hãy để trống hoặc null. Đảm bảo thông tin trích xuất chính xác và đầy đủ nhất có thể.
