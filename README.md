@@ -15,6 +15,21 @@ A production-ready web crawler for extracting structured data from pharmaceutica
 
 ## Installation
 
+### Using uv (Recommended - Faster)
+
+```bash
+# Install uv (one-time setup)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Create project and install dependencies
+uv sync
+
+# Copy environment template
+cp env.example .env
+```
+
+### Using pip (Alternative)
+
 ```bash
 # Create virtual environment (recommended)
 python -m venv .venv

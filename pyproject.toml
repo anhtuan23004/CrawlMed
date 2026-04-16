@@ -1,7 +1,19 @@
 [project]
 name = "crawl4ai"
 version = "0.1.0"
-description = "Add your description here"
+description = "Production web crawler for extracting structured data from pharmaceutical/medicine websites"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "crawl4ai",
+    "pydantic-settings",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
