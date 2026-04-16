@@ -14,22 +14,22 @@ from ..utils.logger import logger
 
 
 def _safe_filename(url: str, max_len: int = 80) -> str:
-    """Tạo tên file an toàn từ URL.
+    """Generate safe filename from URL.
 
-    Nếu tên quá dài, cắt bớt và thêm hash ngắn để tránh trùng lặp.
+    If name is too long, truncate and add short hash to avoid duplicates.
     """
     name = url.replace("://", "_").replace("/", "_").replace("?", "_").replace("&", "_")
 
     if len(name) <= max_len:
         return name
 
-    # Cắt + thêm hash 8 ký tự để đảm bảo tính duy nhất
+    # Truncate + add 8-char hash to ensure uniqueness
     url_hash = hashlib.md5(url.encode()).hexdigest()[:8]
     return f"{name[:max_len]}_{url_hash}"
 
 
 class CrawlerService:
-    """Quản lý quy trình crawl hàng loạt URL với Streaming Mode."""
+    """Manage batch URL crawling workflow with Streaming Mode."""
 
     def __init__(
         self,
@@ -64,30 +64,30 @@ class CrawlerService:
         urls: List[str],
         output_dir: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """Crawl hàng loạt URL bằng Async Streaming.
+        """Batch crawl URLs using Async Streaming.
 
         Args:
-            urls: Danh sách URL cần crawl.
-            output_dir: Thư mục lưu file Markdown (None = không lưu).
+            urls: List of URLs to crawl.
+            output_dir: Directory to save Markdown files (None = don't save).
 
         Returns:
-            Danh sách dict chứa kết quả từng URL.
+            List of dicts containing results for each URL.
         """
         if not urls:
-            logger.warning("Không có URL nào để crawl.")
+            logger.warning("No URLs to crawl.")
             return []
 
-        # Loại bỏ URL trùng lặp (giữ thứ tự)
+        # Remove duplicate URLs (preserve order)
         unique_urls = list(dict.fromkeys(urls))
         if len(unique_urls) < len(urls):
-            logger.info(f"Đã loại {len(urls) - len(unique_urls)} URL trùng lặp.")
+            logger.info(f"Removed {len(urls) - len(unique_urls)} duplicate URLs.")
 
         logger.info(
-            f"Bắt đầu crawl {len(unique_urls)} URLs "
+            f"Starting crawl of {len(unique_urls)} URLs "
             f"(max_permit={self._semaphore_count}, stream=True)"
         )
 
-        # Tạo output dir trước khi crawl
+        # Create output dir before crawling
         if output_dir:
             Path(output_dir).mkdir(parents=True, exist_ok=True)
 
@@ -114,10 +114,10 @@ class CrawlerService:
 
                     results.append({"url": result.url, "success": True})
                 else:
-                    error_msg = result.error_message or "Lỗi không xác định"
+                    error_msg = result.error_message or "Unknown error"
 
                     if result.status_code == 403 and "robots.txt" in error_msg:
-                        logger.warning(f"🚫 {result.url} — Bị chặn bởi robots.txt")
+                        logger.warning(f"🚫 {result.url} — Blocked by robots.txt")
                     else:
                         logger.error(f"❌ {result.url} — {error_msg}")
 
@@ -128,6 +128,6 @@ class CrawlerService:
                     })
 
         logger.info(
-            f"Hoàn tất: {sum(1 for r in results if r['success'])}/{len(results)} thành công."
+            f"Completed: {sum(1 for r in results if r['success'])}/{len(results)} successful."
         )
         return results

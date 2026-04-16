@@ -1,4 +1,4 @@
-"""Factory tạo cấu hình Browser và CrawlerRun cho Crawl4AI."""
+"""Factory for creating Browser and CrawlerRun configurations for Crawl4AI."""
 
 from typing import Optional
 
@@ -11,11 +11,11 @@ def get_browser_config(
     headless: bool = True,
     custom_user_agent: bool = True,
 ) -> BrowserConfig:
-    """Trả về cấu hình trình duyệt chuẩn Anti-bot.
+    """Return standard Anti-bot browser configuration.
 
     Args:
-        headless: Chạy ẩn trình duyệt (True) hay hiện giao diện (False).
-        custom_user_agent: Có gắn User-Agent giả lập Chrome hay không.
+        headless: Run browser in headless mode (True) or show UI (False).
+        custom_user_agent: Whether to attach Chrome User-Agent spoofing.
     """
     headers = {}
     if custom_user_agent:
@@ -35,14 +35,14 @@ def get_crawler_run_config(
     js_code: Optional[str] = None,
     wait_for: Optional[str] = None,
 ) -> CrawlerRunConfig:
-    """Trả về cấu hình cho một phiên crawl.
+    """Return configuration for a crawl session.
 
     Args:
-        stream: Bật streaming mode (xử lý từng URL ngay khi xong).
-        check_robots: Kiểm tra robots.txt trước khi crawl.
-        cache_mode: Chế độ cache (ENABLED / BYPASS / DISABLED).
-        js_code: Đoạn Javascript chạy trên trang (vd: cuộn trang LazyLoad).
-        wait_for: CSS selector hoặc thời gian chờ trước khi trích xuất.
+        stream: Enable streaming mode (process each URL immediately when done).
+        check_robots: Check robots.txt before crawling.
+        cache_mode: Cache mode (ENABLED / BYPASS / DISABLED).
+        js_code: JavaScript code to run on page (e.g: scroll page for LazyLoad).
+        wait_for: CSS selector or wait time before extraction.
     """
     kwargs = {
         "stream": stream,
@@ -50,7 +50,7 @@ def get_crawler_run_config(
         "cache_mode": cache_mode,
     }
 
-    # Chỉ truyền khi có giá trị — tránh CrawlerRunConfig nhận None rồi lỗi ngầm
+    # Only pass if has value — avoid CrawlerRunConfig receiving None and causing silent errors
     if js_code is not None:
         kwargs["js_code"] = js_code
     if wait_for is not None:

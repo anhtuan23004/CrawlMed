@@ -8,36 +8,36 @@ def setup_logger(
     level: int = logging.INFO,
     log_to_file: bool = True,
 ) -> logging.Logger:
-    """Thiết lập và trả về một instance logger.
+    """Setup and return a logger instance.
 
     Args:
-        name: Tên logger (thường là tên module).
-        level: Mức log tối thiểu (mặc định INFO).
-        log_to_file: Có ghi log ra file hay không.
+        name: Logger name (usually module name).
+        level: Minimum log level (default INFO).
+        log_to_file: Whether to log to file.
 
     Returns:
-        logging.Logger đã được cấu hình.
+        Configured logging.Logger instance.
     """
     logger = logging.getLogger(name)
 
-    # Chỉ add handler nếu chưa có để tránh duplicate log
+    # Only add handler if not exists to avoid duplicate logs
     if logger.handlers:
         return logger
 
     logger.setLevel(level)
 
-    # Định dạng log: Thời gian - Tên Logger - Cấp độ - Thông báo
+    # Log format: Time - Logger Name - Level - Message
     formatter = logging.Formatter(
         "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 
-    # Handler ghi ra màn hình console (thay cho print)
+    # Console handler (replaces print)
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setFormatter(formatter)
     logger.addHandler(console_handler)
 
-    # File handler — chỉ tạo khi được yêu cầu
+    # File handler — only create when requested
     if log_to_file:
         try:
             log_dir = Path("logs")
@@ -49,14 +49,14 @@ def setup_logger(
             file_handler.setFormatter(formatter)
             logger.addHandler(file_handler)
         except OSError as exc:
-            # Không crash app chỉ vì không tạo được thư mục log
-            logger.warning(f"Không thể tạo file log: {exc}")
+            # Don't crash app just because can't create log directory
+            logger.warning(f"Cannot create log file: {exc}")
 
-    # Ngăn log lan truyền lên root logger gây duplicate
+    # Prevent log propagation to root logger causing duplicates
     logger.propagate = False
 
     return logger
 
 
-# Default logger instance cho app
+# Default logger instance for app
 logger = setup_logger("crawl4ai")

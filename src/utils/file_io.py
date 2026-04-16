@@ -9,76 +9,76 @@ def save_json(
     data: Union[List, Dict, Any],
     filepath: Union[str, Path],
 ) -> bool:
-    """Lưu dữ liệu vào file JSON một cách an toàn.
+    """Save data to JSON file safely.
 
     Args:
-        data: Dữ liệu cần lưu (list, dict, ...).
-        filepath: Đường dẫn tới file đích.
+        data: Data to save (list, dict, ...).
+        filepath: Path to destination file.
 
     Returns:
-        True nếu lưu thành công, False nếu lỗi.
+        True if save successful, False if error.
     """
     try:
         path = Path(filepath)
         path.parent.mkdir(parents=True, exist_ok=True)
 
-        # Ghi vào file tạm trước, sau đó rename — tránh file rỗng nếu crash giữa chừng
+        # Write to temp file first, then rename — avoid empty file if crash mid-process
         tmp_path = path.with_suffix(".tmp")
         with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
         tmp_path.replace(path)
 
-        logger.info(f"Đã lưu {len(data) if isinstance(data, (list, dict)) else 1} mục vào {path}")
+        logger.info(f"Saved {len(data) if isinstance(data, (list, dict)) else 1} items to {path}")
         return True
     except (OSError, TypeError, ValueError) as exc:
-        logger.error(f"Lỗi khi lưu file JSON {filepath}: {exc}")
+        logger.error(f"Error saving JSON file {filepath}: {exc}")
         return False
 
 
 def load_json(filepath: Union[str, Path]) -> Union[List, Dict, Any]:
-    """Đọc dữ liệu từ file JSON.
+    """Read data from JSON file.
 
     Args:
-        filepath: Đường dẫn tới file JSON.
+        filepath: Path to JSON file.
 
     Returns:
-        Dữ liệu đã parse, hoặc list rỗng nếu lỗi.
+        Parsed data, or empty list if error.
     """
     try:
         path = Path(filepath)
         if not path.exists():
-            logger.warning(f"File không tồn tại: {filepath}")
+            logger.warning(f"File does not exist: {filepath}")
             return []
         if path.stat().st_size == 0:
-            logger.warning(f"File rỗng: {filepath}")
+            logger.warning(f"File is empty: {filepath}")
             return []
         with open(path, "r", encoding="utf-8") as f:
             return json.load(f)
     except json.JSONDecodeError as exc:
-        logger.error(f"File JSON bị lỗi cú pháp {filepath}: {exc}")
+        logger.error(f"JSON file syntax error {filepath}: {exc}")
         return []
     except OSError as exc:
-        logger.error(f"Lỗi khi đọc file {filepath}: {exc}")
+        logger.error(f"Error reading file {filepath}: {exc}")
         return []
 
 
 def save_markdown(content: str, filepath: Union[str, Path]) -> bool:
-    """Lưu Text/Markdown vào file.
+    """Save Text/Markdown to file.
 
     Args:
-        content: Nội dung cần lưu.
-        filepath: Đường dẫn tới file đích.
+        content: Content to save.
+        filepath: Path to destination file.
 
     Returns:
-        True nếu lưu thành công, False nếu lỗi.
+        True if save successful, False if error.
     """
     try:
         path = Path(filepath)
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(content)
-        logger.debug(f"Đã lưu markdown: {path.name}")
+        logger.debug(f"Saved markdown: {path.name}")
         return True
     except OSError as exc:
-        logger.error(f"Lỗi khi lưu markdown {filepath}: {exc}")
+        logger.error(f"Error saving markdown {filepath}: {exc}")
         return False

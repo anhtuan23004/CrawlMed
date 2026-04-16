@@ -62,41 +62,41 @@ def extract_urls_from_sitemap(sitemap_url: str, output_file: str, filter_keyword
 
 if __name__ == "__main__":
     # =========================================================================
-    # HƯỚNG DẪN: PHẢI LÀM RÕ PHẦN NÀO NÊN LẤY CHO TỪNG WEBSITE
+    # IMPORTANT: MUST CHOOSE RIGHT CONFIGURATION FOR EACH WEBSITE
     # =========================================================================
-    # Tuỳ thuộc vào giao diện Sitemap của từng web, bạn chọn Cấu hình bên dưới:
-    
+    # Depending on each website's Sitemap interface, choose configuration below:
+
     # 1. Thuốc Biệt Dược (thuocbietduoc.com.vn)
-    # Gốc: sitemap.xml -> Lọc chữ "drugs" -> sinh ra các sitemap-drugs-X.xml
-    # Con: Trích xuất sitemap-drugs-X.xml -> Lọc chữ "thuoc-" -> ra link sản phẩm cuối
-    TARGET_SITEMAP = "https://thuocbietduoc.com.vn/sitemap.xml" 
+    # Root: sitemap.xml -> Filter "drugs" -> generate sitemap-drugs-X.xml files
+    # Child: Extract sitemap-drugs-X.xml -> Filter "thuoc-" -> final product links
+    TARGET_SITEMAP = "https://thuocbietduoc.com.vn/sitemap.xml"
     OUTPUT_FILE = "output/sitemap_categories.json"
-    KEYWORDS_TO_FILTER = ["drugs"] # Hoặc ["thuoc-"] nếu đang cào file sitemap con
+    KEYWORDS_TO_FILTER = ["drugs"] # Or ["thuoc-"] if scraping child sitemap files
     KEYWORDS_TO_EXCLUDE = ["news", "pages", "static", "tags", "author"]
-    
+
     # 2. Trung Tâm Thuốc (trungtamthuoc.com)
-    # Lấy Danh mục: sitemap.xml -> Filter: ["thuoc", "men-vi-sinh"]
-    # Lấy Sản phẩm: sitemap_pro1.xml -> sitemap_pro10.xml -> Filter: None (Vì 100% là thuốc)
+    # Get Categories: sitemap.xml -> Filter: ["thuoc", "men-vi-sinh"]
+    # Get Products: sitemap_pro1.xml -> sitemap_pro10.xml -> Filter: None (100% are products)
     # KEYWORDS_TO_FILTER = ["thuoc"]
     # KEYWORDS_TO_EXCLUDE = ["author", "tag", "gioi-thieu", "lien-he"]
-    
+
     # 3. Trung Sơn Care (trungsoncare.com) & Pharmart (pharmart.vn)
-    # Gốc trả về thẳng 10.000 link sản phẩm: sitemap.xml
-    # Mẹo: Phải dùng EXCLUDE mạnh tay để loại bỏ trang vớ vẩn.
-    # KEYWORDS_TO_FILTER = None 
+    # Root returns straight 10,000 product links: sitemap.xml
+    # Tip: Must use strong EXCLUDE to remove junk pages.
+    # KEYWORDS_TO_FILTER = None
     # KEYWORDS_TO_EXCLUDE = ["author", "tag", "gioi-thieu", "chinh-sach", "tin-tuc", "blog"]
-    
+
     # 4. Long Châu (nhathuoclongchau.com.vn)
-    # Gốc: sitemap.xml -> Filter: ["thuoc", "thuc-pham-chuc-nang", "duoc-my-pham"]
-    # Con: sitemap_thuoc.xml -> Filter: None -> ra thẳng sản phẩm
-    
+    # Root: sitemap.xml -> Filter: ["thuoc", "thuc-pham-chuc-nang", "duoc-my-pham"]
+    # Child: sitemap_thuoc.xml -> Filter: None -> straight product links
+
     # 5. An Khang (nhathuocankhang.com)
-    # Gốc: Cào thẳng sitemap-sanpham.xml -> Lọc None -> ra các sitemap-sanpham-year.xml
-    # Con: Cào sitemap-sanpham-2016-5.xml... -> Lọc: None -> ra thẳng sản phẩm
-    
+    # Root: Scrape sitemap-sanpham.xml directly -> Filter None -> generates sitemap-sanpham-year.xml files
+    # Child: Scrape sitemap-sanpham-2016-5.xml... -> Filter: None -> straight product links
+
     # 6. Thân Thiện (nhathuocthanthien.com.vn)
-    # Gốc: sitemap_index.xml -> Filter: ["product-sitemap"] -> loại bỏ page-sitemap, post-sitemap
-    # Con: product-sitemap.xml -> Filter: None -> ra thẳng sản phẩm
-    
-    print(f"Bắt đầu quy trình trích xuất cho: {TARGET_SITEMAP}")
+    # Root: sitemap_index.xml -> Filter: ["product-sitemap"] -> remove page-sitemap, post-sitemap
+    # Child: product-sitemap.xml -> Filter: None -> straight product links
+
+    print(f"Starting extraction for: {TARGET_SITEMAP}")
     extract_urls_from_sitemap(TARGET_SITEMAP, OUTPUT_FILE, filter_keywords=KEYWORDS_TO_FILTER, exclude_keywords=KEYWORDS_TO_EXCLUDE)

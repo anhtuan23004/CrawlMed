@@ -1,4 +1,4 @@
-"""CLI điều phối trung tâm cho Crawl4AI Production."""
+"""Central CLI coordinator for Crawl4AI Production."""
 
 import asyncio
 import argparse
@@ -14,33 +14,33 @@ from src.utils.logger import logger
 
 
 def _parse_keywords(raw: str) -> list[str] | None:
-    """Chuyển chuỗi 'a,b,c' thành list, trả None nếu rỗng."""
+    """Convert 'a,b,c' string to list, return None if empty."""
     if not raw or not raw.strip():
         return None
     return [kw.strip() for kw in raw.split(",") if kw.strip()]
 
 
 async def handle_sitemap(args: argparse.Namespace) -> None:
-    """Xử lý lệnh sitemap: tải → lọc → lưu JSON."""
-    logger.info("--- BẮT ĐẦU: SITEMAP EXTRACTOR ---")
+    """Handle sitemap command: fetch → filter → save JSON."""
+    logger.info("--- STARTING: SITEMAP EXTRACTOR ---")
 
     filters = _parse_keywords(args.filter)
     excludes = _parse_keywords(args.exclude)
 
-    # Nếu bật auto-detect hoặc URL không phải kết thúc bằng .xml
+    # If auto-detect is enabled or URL doesn't end with .xml
     sitemap_url = args.url
     sitemap_service = SitemapService()
-    
+
     if args.auto_detect or not sitemap_url.lower().endswith('.xml'):
         detected = sitemap_service.discover_sitemap(sitemap_url)
         if detected:
             sitemap_url = detected
         else:
             if args.auto_detect:
-                logger.error(f"Không thể tự động tìm thấy sitemap cho {args.url}. Vui lòng truyền URL .xml trực tiếp.")
+                logger.error(f"Cannot auto-detect sitemap for {args.url}. Please provide direct .xml URL.")
                 return
 
-    # Sinh tên file mặc định từ domain nếu user không truyền --output
+    # Generate default filename from domain if user doesn't pass --output
     out_file = args.output
     if not out_file:
         domain = urlparse(sitemap_url).netloc.replace(".", "_")
@@ -55,67 +55,67 @@ async def handle_sitemap(args: argparse.Namespace) -> None:
 
     if urls:
         logger.info(
-            f"Hoàn thành! {len(urls)} URLs đã lưu vào {out_file}\n"
-            f"  → Tiếp theo: python -m src.main crawl --input {out_file}"
+            f"Completed! {len(urls)} URLs saved to {out_file}\n"
+            f"  → Next: python -m src.main crawl --input {out_file}"
         )
     else:
-        logger.warning("Không tìm thấy URL nào sau khi lọc.")
+        logger.warning("No URLs found after filtering.")
 
 
 async def handle_crawl(args: argparse.Namespace) -> None:
-    """Xử lý lệnh crawl: đọc JSON hoặc URL → crawl streaming → lưu markdown."""
-    logger.info("--- BẮT ĐẦU: STREAMING CRAWLER ---")
-    
+    """Handle crawl command: read JSON or URL → crawl streaming → save markdown."""
+    logger.info("--- STARTING: STREAMING CRAWLER ---")
+
     urls = []
-    
-    # Trường hợp 1: Truyền trực tiếp URL (Discovery Mode)
+
+    # Case 1: Direct URL input (Discovery Mode)
     if args.url:
         discovery_service = DiscoveryService()
-        # Nếu có từ khoá filter trong sitemap command cũ, ta có thể tái sử dụng logic filter ở đây
-        # Ở CLI đơn giản, ta mặc định lấy toàn bộ link hoặc cho phép user input filter sau này
+        # If there are filter keywords from old sitemap command, we can reuse filter logic here
+        # For simple CLI, default to get all links or allow user to input filter later
         urls = await discovery_service.discover_links(args.url)
         if not urls:
-            logger.warning(f"Không tìm thấy link nào để crawl từ {args.url}")
+            logger.warning(f"No links found to crawl from {args.url}")
             return
-    
-    # Trường hợp 2: Truyền file JSON
+
+    # Case 2: JSON file input
     elif args.input:
         data = load_json(args.input)
         if not data:
-            logger.error(f"File {args.input} trống hoặc không tồn tại.")
+            logger.error(f"File {args.input} is empty or does not exist.")
             return
-            
-        # Validate: đảm bảo data là list of strings
+
+        # Validate: ensure data is list of strings
         if not isinstance(data, list):
-            logger.error(f"File {args.input} không phải danh sách URLs.")
+            logger.error(f"File {args.input} is not a list of URLs.")
             return
-            
+
         urls = [item for item in data if isinstance(item, str)]
         if not urls:
-            logger.error(f"Không tìm thấy URL hợp lệ trong {args.input}.")
+            logger.error(f"No valid URLs found in {args.input}.")
             return
-            
+
         if len(urls) < len(data):
-            logger.warning(f"Bỏ qua {len(data) - len(urls)} mục không phải URL.")
-    
+            logger.warning(f"Skipped {len(data) - len(urls)} non-URL items.")
+
     else:
-        logger.error("Bạn phải truyền --url hoặc --input để bắt đầu crawl.")
+        logger.error("You must provide --url or --input to start crawling.")
         return
 
     crawler_service = CrawlerService()
     results = await crawler_service.crawl_urls(urls, output_dir=args.output_dir)
     
     success_count = sum(1 for r in results if r["success"])
-    logger.info(f"=== HOÀN TẤT: {success_count}/{len(results)} URLs thành công ===")
+    logger.info(f"=== COMPLETED: {success_count}/{len(results)} URLs successful ===")
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Xây dựng CLI parser — tách riêng để dễ test."""
+    """Build CLI parser — separate for easier testing."""
     parser = argparse.ArgumentParser(
         description="Crawl4AI Production CLI Tool",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
-            "Ví dụ sử dụng:\n"
+            "Usage examples:\n"
             "  python -m src.main sitemap --url https://example.com/sitemap.xml --filter thuoc\n"
             "  python -m src.main crawl --input output/sitemap.json --output-dir output/data/"
         ),
@@ -123,53 +123,53 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(
         dest="command",
         required=True,
-        help="Các lệnh hệ thống",
+        help="System commands",
     )
 
     # 1. Sitemap Command
-    sp = subparsers.add_parser("sitemap", help="Trích xuất URLs từ Sitemap XML")
+    sp = subparsers.add_parser("sitemap", help="Extract URLs from Sitemap XML")
     sp.add_argument(
         "--url", required=True,
-        help="URL tới website hoặc file sitemap (vd: https://domain/sitemap.xml)",
+        help="URL to website or sitemap file (e.g: https://domain/sitemap.xml)",
     )
     sp.add_argument(
         "--auto-detect", action="store_true",
-        help="Tự động tìm kiếm sitemap từ domain",
+        help="Auto-detect sitemap from domain",
     )
     sp.add_argument(
         "--filter", default="",
-        help="Từ khoá GIỮ LẠI, phân cách bằng dấu phẩy (vd: thuoc,drugs)",
+        help="Keywords to KEEP, comma-separated (e.g: thuoc,drugs)",
     )
     sp.add_argument(
         "--exclude", default="",
-        help="Từ khoá LOẠI BỎ, phân cách bằng dấu phẩy (vd: author,tag)",
+        help="Keywords to EXCLUDE, comma-separated (e.g: author,tag)",
     )
     sp.add_argument(
         "--output", default="",
-        help="Đường dẫn file JSON kết quả (mặc định: tự sinh từ domain)",
+        help="Output JSON file path (default: auto-generated from domain)",
     )
 
     # 2. Crawl Command
-    cp = subparsers.add_parser("crawl", help="Crawl hàng loạt URLs (Streaming)")
+    cp = subparsers.add_parser("crawl", help="Batch crawl URLs (Streaming)")
     group = cp.add_mutually_exclusive_group(required=True)
     group.add_argument(
         "--input",
-        help="File JSON chứa danh sách URLs",
+        help="JSON file containing list of URLs",
     )
     group.add_argument(
         "--url",
-        help="URL trang web khởi đầu để tự động khám phá link và crawl",
+        help="Starting page URL to auto-discover links and crawl",
     )
     cp.add_argument(
         "--output-dir", default=settings.OUTPUT_DIR,
-        help=f"Thư mục lưu file Markdown (mặc định: {settings.OUTPUT_DIR}/)",
+        help=f"Directory to save Markdown files (default: {settings.OUTPUT_DIR}/)",
     )
 
     return parser
 
 
 def main() -> None:
-    """Entrypoint chính của CLI."""
+    """Main CLI entry point."""
     parser = build_parser()
     args = parser.parse_args()
 
@@ -179,10 +179,10 @@ def main() -> None:
         elif args.command == "crawl":
             asyncio.run(handle_crawl(args))
     except KeyboardInterrupt:
-        logger.info("\n⚠️ Người dùng đã huỷ (Ctrl+C).")
+        logger.info("\n⚠️ User cancelled (Ctrl+C).")
         sys.exit(130)
     except Exception as exc:
-        logger.error(f"Lỗi nghiêm trọng: {exc}", exc_info=True)
+        logger.error(f"Critical error: {exc}", exc_info=True)
         sys.exit(1)
 
 

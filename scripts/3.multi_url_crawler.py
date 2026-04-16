@@ -52,11 +52,11 @@ async def crawl_urls(
     run_config = CrawlerRunConfig(
         cache_mode=cache_mode,
         check_robots_txt=check_robots_txt,  # Respect robots.txt
-        stream=True  # Bật Streaming Mode siêu tối ưu RAM
+        stream=True  # Enable Streaming Mode for RAM optimization
     )
 
-    # Kết hợp MemoryAdaptiveDispatcher (tối ưu RAM) và RateLimiter (chống Block IP)
-    # max_session_permit đóng vai trò như semaphore_count
+    # Combine MemoryAdaptiveDispatcher (RAM optimization) and RateLimiter (prevent IP blocking)
+    # max_session_permit acts as semaphore_count
     dispatcher = MemoryAdaptiveDispatcher(
         memory_threshold_percent=80.0,
         check_interval=1.0,
@@ -78,7 +78,7 @@ async def crawl_urls(
     
     successful_results = []
     async with AsyncWebCrawler(config=browser_config) as crawler:
-        # Sử dụng async for để thu thập stream từng Result hoàn thành ngay tức thì
+        # Use async for to collect stream of completed results in real-time
         async for result in await crawler.arun_many(
             urls, 
             config=run_config,
