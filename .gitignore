@@ -1,12 +1,64 @@
-__pycache__
-*.pyc
-*.pyo
-*.pyd
-*.pyw
-*.pyz
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables
 .env
-.omc
+.env.local
+.env.*.local
+
+# OMC (oh-my-claudecode) state
+.omc/
+
+# Logs
 *.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Output (keep directory structure, ignore content)
+output/*.json
+output/*.md
+output/*.txt
+!output/.gitkeep
+
+# Test files
 test_*.py
-output/*
-web_crawl.md
+*_test.py
+
+# Temporary files
+*.tmp
+*.bak

@@ -1,6 +1,5 @@
-import requests
-import xml.etree.ElementTree as ET
 import re
+import xml.etree.ElementTree as ET
 from typing import List, Optional
 from urllib.parse import urlparse, urljoin
 
@@ -31,9 +30,17 @@ class SitemapService:
         robots_url = urljoin(root_url, "/robots.txt")
         logger.info(f"Checking robots.txt at: {robots_url}")
         try:
-            response = requests.get(robots_url, headers=self.headers, timeout=self.timeout)
+            response = requests.get(
+                robots_url,
+                headers=self.headers,
+                timeout=self.timeout,
+            )
             if response.status_code == 200:
-                sitemaps = re.findall(r"^Sitemap:\s*(.+)$", response.text, re.MULTILINE | re.IGNORECASE)
+                sitemaps = re.findall(
+                    r"^Sitemap:\s*(.+)$",
+                    response.text,
+                    re.MULTILINE | re.IGNORECASE,
+                )
                 if sitemaps:
                     found = sitemaps[0].strip()
                     logger.info(f"Found sitemap in robots.txt: {found}")
@@ -47,8 +54,14 @@ class SitemapService:
             test_url = urljoin(root_url, path)
             logger.info(f"Trying common sitemap path: {test_url}")
             try:
-                response = requests.get(test_url, headers=self.headers, timeout=self.timeout, stream=True)
-                if response.status_code == 200 and "xml" in response.headers.get("Content-Type", "").lower():
+                response = requests.get(
+                    test_url,
+                    headers=self.headers,
+                    timeout=self.timeout,
+                    stream=True,
+                )
+                if (response.status_code == 200 and
+                        "xml" in response.headers.get("Content-Type", "").lower()):
                     logger.info(f"Found sitemap at: {test_url}")
                     return test_url
             except Exception:
