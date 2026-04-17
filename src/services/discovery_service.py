@@ -6,14 +6,20 @@ from crawl4ai import AsyncWebCrawler
 from ..core.crawler_engine import get_browser_config, get_crawler_run_config
 from ..utils.logger import logger
 
+
 class DiscoveryService:
     """Discover internal links from a starting URL."""
 
     def __init__(self):
         self.browser_config = get_browser_config()
-        self.run_config = get_crawler_run_config(stream=False) # Single page fetch doesn't need stream
+        # Single page fetch doesn't need stream
+        self.run_config = get_crawler_run_config(stream=False)
 
-    async def discover_links(self, url: str, filter_keywords: Optional[List[str]] = None) -> List[str]:
+    async def discover_links(
+        self,
+        url: str,
+        filter_keywords: Optional[List[str]] = None,
+    ) -> List[str]:
         """Crawl a page and extract all valid internal links."""
         logger.info(f"Discovering links from: {url}")
 
